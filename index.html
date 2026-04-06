@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Detailing Karol Karpiński | Lubowidz</title>
+    <!-- Import nowoczesnej czcionki Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Biblioteka do wysyłki maili -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #f39c12; 
+            --bg-dark: #121212;
+            --bg-card: #1e1e1e;
+            --text-light: #f4f4f4;
+            --text-muted: #aaaaaa;
+            --booked-color: #e74c3c;
+            --success-color: #2ecc71;
+            --modal-bg: rgba(0, 0, 0, 0.85);
+        }
+
+        html { scroll-behavior: smooth; }
+        
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        body.modal-open { overflow: hidden; }
+
+        nav {
+            background: rgba(18, 18, 18, 0.95);
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        nav a {
+            color: var(--text-light);
+            margin: 0 20px;
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover { color: var(--primary-color); }
+
+        header {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1503376780353-7e6692767b70') center/cover no-repeat;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        header h1 {
+            font-size: 4em;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+        }
+
+        header h1 span { color: var(--primary-color); }
+
+        header p {
+            font-size: 1.2em;
+            margin-top: 15px;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+            max-width: 600px;
+        }
+
+        section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 50px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            width: 60px;
+            height: 4px;
+            background: var(--primary-color);
+            display: block;
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .service-card {
+            background: var(--bg-card);
+            padding: 40px 30px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+        }
+
+        .service-icon {
+            font-size: 3em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .service-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 0.9em;
+            margin: 0;
+        }
+
+        .booking-container {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 20px;
+            min-height: 300px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .day-card {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .day-name {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .date-display {
+            font-size: 0.85em;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .time-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .slot {
+            padding: 8px;
+            background: #111;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+            border: 1px solid #444;
+            position: relative;
+        }
+
+        .slot:hover:not(.disabled):not(.booked) {
+            background: var(--primary-color);
+            color: #000;
+        }
+
+        .slot.booked {
+            background: var(--booked-color);
+            cursor: not-allowed;
+            opacity: 0.7;
+            text-decoration: line-through;
+        }
+
+        .slot.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-bg);
+            backdrop-filter: blur(8px);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            text-align: left;
+            border: 1px solid #333;
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+            color: var(--text-muted);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: #111;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-cancel {
+            background: #444;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-confirm {
+            background: var(--primary-color);
+            color: #000;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: none;
+            z-index: 3000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            max-width: 300px;
+            text-align: center;
+        }
+
+        footer {
+            background: #0a0a0a;
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+            border-top: 1px solid #222;
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.5em; }
+            section { padding: 40px 20px; }
+            .modal-content { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="notification">Potwierdzono rezerwację! Sprawdź swój e-mail po potwierdzenie.</div>
+
+<div id="bookingModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3>Rezerwacja terminu</h3>
+        <p id="selectedDateTime" style="font-size: 0.9em; margin-bottom: 20px; color: var(--text-muted);"></p>
+        
+        <div class="form-group">
+            <label for="userName">Imię i Nazwisko</label>
+            <input type="text" id="userName" placeholder="np. Jan Kowalski" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="userEmail">Adres E-mail (do potwierdzenia)</label>
+            <input type="email" id="userEmail" placeholder="np. jan@gmail.com" required>
+        </div>
+
+        <div class="form-group">
+            <label for="userPhone">Numer Telefonu</label>
+            <input type="tel" id="userPhone" placeholder="np. 501 663 671" required>
+        </div>
+
+        <div class="modal-actions">
+            <button id="confirmBtn" class="btn-confirm" style="flex: 2;" onclick="confirmBooking()">Potwierdź rezerwację</button>
+            <button class="btn-cancel" style="flex: 1;" onclick="closeModal()">Anuluj</button>
+        </div>
+    </div>
+</div>
+
+<nav>
+    <a href="#about">O nas</a>
+    <a href="#services">Usługi</a>
+    <a href="#booking">Rezerwacja</a>
+    <a href="#contact">Kontakt</a>
+</nav>
+
+<header>
+    <h1>Auto Detailing<br><span>Karol Karpiński</span></h1>
+    <p>Profesjonalna kosmetyka samochodowa. Przywracamy blask Twojemu autu.</p>
+    <a href="#booking" style="background: var(--primary-color); color: #000; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: 600;">Zarezerwuj termin</a>
+</header>
+
+<section id="about">
+    <h2>O nas</h2>
+    <p>Zajmujemy się profesjonalnym auto detailingiem w Lubowidzu. Posiadamy wieloletnie doświadczenie w pielęgnacji pojazdów każdej klasy. Korzystamy wyłącznie z certyfikowanych produktów, aby zapewnić trwały efekt i bezpieczeństwo lakieru.</p>
+</section>
+
+<section id="services">
+    <h2>Nasze Usługi</h2>
+    <div class="services-grid">
+        <div class="service-card">
+            <span class="service-icon">🚗</span>
+            <h3>Czyszczenie Kompleksowe</h3>
+            <p>Profesjonalne mycie i sprzątanie auta zarówno wewnątrz, jak i na zewnątrz. Idealne odświeżenie na co dzień.</p>
+        </div>
+        <div class="service-card">
+            <span class="service-icon">🧼</span>
+            <h3>Detailing Wnętrza</h3>
+            <p>Dogłębne czyszczenie tapicerki, regeneracja skór, ozonowanie oraz zabezpieczenie plastików dedykowanymi dressingami.</p>
+        </div>
+        <div class="service-card">
+            <span class="service-icon">✨</span>
+            <h3>Korekta Lakieru</h3>
+            <p>Usuwanie zarysowań, zmatowień i utlenień. Przywracamy salonową głębię koloru i lustrzany blask karoserii.</p>
+        </div>
+        <div class="service-card">
+            <span class="service-icon">🛡️</span>
+            <h3>Powłoki Ceramiczne</h3>
+            <p>Długotrwała ochrona przed chemią, promieniami UV i drobnymi zarysowaniami. Ułatwia mycie i nadaje niesamowitą hydrofobowość.</p>
+        </div>
+    </div>
+</section>
+
+<section id="booking">
+    <h2>Rezerwacja online</h2>
+    <p>Pracujemy pn-pt, 07:00 - 17:00. Wybierz wolny termin poniżej.</p>
+    
+    <div class="booking-container">
+        <div id="calendar" class="calendar-grid">
+            <!-- Loader zostanie zastąpiony przez kalendarz -->
+            <p id="calendar-loader" style="grid-column: 1/-1; color: var(--text-muted);">Inicjalizacja systemu rezerwacji...</p>
+        </div>
+    </div>
+</section>
+
+<section id="contact">
+    <h2>Kontakt</h2>
+    <div class="contact-wrapper">
+        <div class="contact-info">
+            <p><strong>Adres:</strong><br>ul. Jana Pawła II 50, 09-304 Lubowidz</p>
+            <p><strong>Telefon:</strong><br>501 663 671</p>
+            <p><strong>E-mail:</strong><br>karolkarpinski25751@gmail.com</p>
+        </div>
+        <button style="background: var(--primary-color); border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: 600; margin-top: 20px;" onclick="window.location.href='tel:501663671'">Zadzwoń teraz</button>
+    </div>
+</section>
+
+<footer>
+    <p>© 2026 Auto Detailing Karol Karpiński. Wszelkie prawa zastrzeżone.</p>
+</footer>
+
+<script type="module">
+    // --- IMPORTY FIREBASE ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- KONFIGURACJA Z ZABEZPIECZENIEM ---
+    let firebaseConfig = {};
+    try {
+        firebaseConfig = JSON.parse(__firebase_config);
+    } catch (e) {
+        console.warn("Brak konfiguracji Firebase w zmiennej systemowej.");
+    }
+
+    // Inicjalizacja tylko jeśli mamy klucze (dla środowiska poza Canvas)
+    let app, auth, db;
+    if (firebaseConfig.apiKey) {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+    }
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'detailing-app';
+
+    // EmailJS
+    emailjs.init("6sVnQdTbGMinglazd");
+
+    const calendarEl = document.getElementById('calendar');
+    const modal = document.getElementById('bookingModal');
+    const notification = document.getElementById('notification');
+    const selectedDateTimeEl = document.getElementById('selectedDateTime');
+    
+    let currentSlotId = null;
+    let currentSlotData = {};
+    let globalBookedSlots = [];
+    let user = null;
+
+    // Funkcje pomocnicze
+    window.showToast = (message) => {
+        notification.innerText = message;
+        notification.style.display = 'block';
+        setTimeout(() => { notification.style.display = 'none'; }, 6000);
+    };
+
+    window.openModal = (id, dateLabel, hour) => {
+        currentSlotId = id;
+        currentSlotData = { date: dateLabel, hour: hour };
+        selectedDateTimeEl.innerText = `Termin: ${dateLabel}, godz. ${hour}`;
+        modal.style.display = 'flex';
+        document.body.classList.add('modal-open');
+    };
+
+    window.closeModal = () => {
+        modal.style.display = 'none';
+        document.body.classList.remove('modal-open');
+        document.getElementById('userName').value = '';
+        document.getElementById('userEmail').value = '';
+        document.getElementById('userPhone').value = '';
+        document.getElementById('confirmBtn').innerText = "Potwierdź rezerwację";
+        document.getElementById('confirmBtn').disabled = false;
+        currentSlotId = null;
+    };
+
+    function validateEmail(email) {
+        return String(email).toLowerCase().match(/^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/);
+    }
+
+    // GŁÓWNA LOGIKA REZERWACJI
+    window.confirmBooking = async () => {
+        const name = document.getElementById('userName').value;
+        const email = document.getElementById('userEmail').value;
+        const phone = document.getElementById('userPhone').value;
+        const btn = document.getElementById('confirmBtn');
+
+        if (!user || !db) {
+            window.showToast("Błąd połączenia z bazą danych.");
+            return;
+        }
+
+        if (!name || !phone || !validateEmail(email)) {
+            window.showToast("Proszę poprawnie wypełnić wszystkie pola.");
+            return;
+        }
+
+        btn.innerText = "Rezerwowanie...";
+        btn.disabled = true;
+
+        try {
+            const bookingDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', currentSlotId);
+            await setDoc(bookingDocRef, {
+                bookedAt: new Date().toISOString(),
+                slotId: currentSlotId,
+                clientName: name,
+                status: 'confirmed',
+                uid: user.uid
+            });
+
+            const templateParams = {
+                from_name: name,
+                user_email: email,
+                user_phone: phone,
+                booking_date: currentSlotData.date,
+                booking_hour: currentSlotData.hour,
+                admin_email: "karolkarpinski25751@gmail.com"
+            };
+
+            await emailjs.send('service_ora7yfi', 'template_wp8zprw', templateParams);
+            await emailjs.send('service_ora7yfi', 'template_4rqjn5n', templateParams);
+
+            window.showToast("Termin zarezerwowany pomyślnie!");
+            window.closeModal();
+            
+        } catch (error) {
+            console.error("Błąd rezerwacji:", error);
+            window.showToast("Wystąpił błąd. Spróbuj ponownie później.");
+            btn.disabled = false;
+            btn.innerText = "Spróbuj ponownie";
+        }
+    };
+
+    function renderCalendar() {
+        calendarEl.innerHTML = '';
+        const today = new Date();
+        let addedDays = 0;
+        let iter = new Date(today);
+
+        // Ustawiamy limit 14 dni roboczych
+        while (addedDays < 14) {
+            if (iter.getDay() !== 0 && iter.getDay() !== 6) {
+                const dateKey = iter.toISOString().split('T')[0];
+                const dayName = iter.toLocaleDateString('pl-PL', { weekday: 'long' });
+                const dateLabel = iter.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+
+                const card = document.createElement('div');
+                card.className = 'day-card';
+                card.innerHTML = `<span class="day-name">${dayName}</span><span class="date-display">${dateLabel}</span><div class="time-slots"></div>`;
+                
+                const container = card.querySelector('.time-slots');
+                ['07:00', '12:00'].forEach(hour => {
+                    const slotId = `${dateKey}-${hour}`;
+                    const isBooked = globalBookedSlots.includes(slotId);
+                    
+                    const slotDateTime = new Date(`${dateKey}T${hour}`);
+                    const isPast = slotDateTime < today;
+
+                    const s = document.createElement('div');
+                    s.className = `slot ${isBooked ? 'booked' : (isPast ? 'disabled' : '')}`;
+                    s.innerText = `${hour} ${isBooked ? '(Zajęte)' : (isPast ? '(Minęło)' : '(Wolne)')}`;
+                    
+                    if (!isBooked && !isPast) {
+                        s.onclick = () => window.openModal(slotId, dateLabel, hour);
+                    }
+                    container.appendChild(s);
+                });
+
+                calendarEl.appendChild(card);
+                addedDays++;
+            }
+            iter.setDate(iter.getDate() + 1);
+        }
+    }
+
+    // --- INICJALIZACJA SYSTEMU ---
+    const initApp = async () => {
+        // Jeśli nie ma Firebase, renderujemy kalendarz w trybie "tylko info" (np. na GitHub bez kluczy)
+        if (!auth || !db) {
+            console.error("Błąd: Firebase nie został zainicjalizowany poprawnie.");
+            renderCalendar(); 
+            return;
+        }
+
+        try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        } catch (e) {
+            console.error("Auth error:", e);
+            // Nawet przy błędzie autoryzacji chcemy pokazać kalendarz
+            renderCalendar();
+        }
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            // Niezależnie od wyniku logowania, czyścimy napis ładowania
+            renderCalendar();
+
+            if (user && db) {
+                const bookingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
+                onSnapshot(bookingsCol, (snapshot) => {
+                    globalBookedSlots = snapshot.docs.map(doc => doc.id);
+                    renderCalendar();
+                }, (err) => {
+                    console.error("Sync error:", err);
+                    // W przypadku błędu uprawnień, kalendarz i tak musi zostać
+                    renderCalendar();
+                });
+            }
+        });
+    };
+
+    // Uruchomienie inicjalizacji
+    initApp();
+
+    // Dodatkowy bezpiecznik: jeśli po 5 sekundach wciąż jest napis, usuń go siłowo
+    setTimeout(() => {
+        const loader = document.getElementById('calendar-loader');
+        if (loader && loader.parentNode) {
+            renderCalendar();
+        }
+    }, 5000);
+
+</script>
+
+</body>
+</html>
